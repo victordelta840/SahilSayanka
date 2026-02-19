@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Birthday Lamp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: background 1s;
+        }
+
+        body.dark {
+            background: #1a1a2e;
+        }
+
+        body.light {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+        }
+
+        /* Lamp Container */
+        .lamp-container {
+            position: relative;
+            animation: fadeIn 1s;
+        }
+
+        .lamp-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Lamp Cord */
+        .lamp-cord {
+            width: 4px;
+            height: 150px;
+            background: linear-gradient(180deg, #333, #666);
+            margin: 0 auto;
+            box-shadow: 2px 0 3px rgba(0,0,0,0.3);
+        }
+
+        /* Lamp Shade */
+        .lamp-shade {
+            width: 180px;
+            height: 120px;
+            background: linear-gradient(135deg, #d32f2f, #f44336);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            margin: 0 auto;
+            border: 4px solid #b71c1c;
+            box-shadow: 
+                0 8px 20px rgba(0,0,0,0.4),
+                inset 0 -20px 40px rgba(0,0,0,0.2),
+                inset 0 20px 40px rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        /* Light Bulb */
+        .bulb-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+        }
+
+        .bulb {
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle at 30% 30%, #fff, #e0e0e0);
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.5s;
+            box-shadow: 
+                0 0 20px rgba(255,255,255,0.3),
+                inset 0 -10px 20px rgba(0,0,0,0.2);
+        }
+
+        .bulb.on {
+            background: radial-gradient(circle at 30% 30%, #ffff00, #ffd700);
+            box-shadow: 
+                0 0 40px #ffeb3b,
+                0 0 80px #ffd700,
+                0 0 120px #ffeb3b,
+                inset 0 -5px 10px rgba(255,200,0,0.3);
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 30px #ffeb3b, 0 0 60px #ffd700, 0 0 100px #ffeb3b; }
+            100% { box-shadow: 0 0 50px #ffeb3b, 0 0 100px #ffd700, 0 0 150px #ffeb3b; }
+        }
+
+        /* Bulb Base */
+        .bulb-base {
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 20px;
+            background: linear-gradient(180deg, #999, #666);
+            border-radius: 0 0 5px 5px;
+        }
+
+        .bulb-threads {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            height: 15px;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    #888 0px,
+                    #888 2px,
+                    #555 2px,
+                    #555 4px
+                );
+            border-radius: 0 0 3px 3px;
+        }
+
+        /* Smiley Face on Bulb */
+        .smiley {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .smiley.show {
+            opacity: 1;
+        }
+
+        .eye {
+            width: 12px;
+            height: 12px;
+            background: #333;
+            border-radius: 50%;
+            position: absolute;
+            top: 30px;
+        }
+
+        .eye-left {
+            left: 25px;
+        }
+
+        .eye-right {
+            right: 25px;
+        }
+
+        .smile {
+            width: 40px;
+            height: 20px;
+            border: 3px solid #333;
+            border-top: none;
+            border-radius: 0 0 40px 40px;
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Pull String */
+        .pull-string-container {
+            position: absolute;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: pointer;
+        }
+
+        .string {
+            width: 2px;
+            height: 60px;
+            background: linear-gradient(180deg, #888, #444);
+            margin: 0 auto;
+            box-shadow: 1px 0 2px rgba(0,0,0,0.3);
+            transition: height 0.3s;
+        }
+
+        .string.pulled {
+            height: 80px;
+        }
+
+        .pull-handle {
+            width: 20px;
+            height: 30px;
+            background: linear-gradient(135deg, #ffd700, #ffb700);
+            border-radius: 10px;
+            margin: 0 auto;
+            box-shadow: 
+                0 3px 8px rgba(0,0,0,0.4),
+                inset 0 1px 3px rgba(255,255,255,0.5);
+            transition: transform 0.3s;
+        }
+
+        .pull-handle:hover {
+            transform: scale(1.1);
+        }
+
+        .pull-handle:active {
+            transform: translateY(15px);
+        }
+
+        .pull-text {
+            margin-top: 10px;
+            color: white;
+            font-size: 14px;
+            text-shadow: 0 0 5px rgba(255,255,255,0.5);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Form Section */
+        .form-section {
+            display: none;
+            animation: slideIn 1s;
+            background: rgba(255,255,255,0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 400px;
+        }
+
+        .form-section.show {
+            display: block;
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            color: #555;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(102,126,234,0.5);
+        }
+
+        /* Birthday Section */
+        .birthday-section {
+            display: none;
+            animation: zoomIn 1s;
+        }
+
+        .birthday-section.show {
+            display: block;
+        }
+
+        .birthday-title {
+            font-size: 70px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #ff0080, #ff8c00, #ffe400, #00ff80, #00bfff);
+            background-size: 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientMove 3s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0%; }
+            100% { background-position: 300%; }
+        }
+
+        .birthday-name {
+            font-size: 60px;
+            color: #ffeb3b;
+            text-shadow: 0 0 20px #ffd700, 0 0 40px #ff8c00;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .birthday-date {
+            font-size: 30px;
+            color: white;
+            text-shadow: 0 0 10px rgba(255,255,255,0.6);
+            margin-bottom: 30px;
+        }
+
+        .birthday-message {
+            font-size: 22px;
+            color: rgba(255,255,255,0.9);
+            line-height: 2;
+            text-shadow: 0 0 8px rgba(255,255,255,0.3);
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -20px;
+            animation: confettiFall 5s linear infinite;
+        }
+
+        @keyframes confettiFall {
+            0% { top: -20px; transform: rotate(0deg); opacity: 1; }
+            100% { top: 110vh; transform: rotate(720deg); opacity: 0; }
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes zoomIn {
+            0% { opacity: 0; transform: scale(0.5); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="dark">
+    <div class="container">
+        <!-- Lamp Section -->
+        <div class="lamp-container" id="lampContainer">
+            <div class="lamp-wrapper">
+                <div class="lamp-cord"></div>
+                <div class="lamp-shade">
+                    <div class="bulb-container">
+                        <div class="bulb" id="bulb">
+                            <div class="bulb-base"></div>
+                            <div class="bulb-threads"></div>
+                            <div class="smiley" id="smiley">
+                                <div class="eye eye-left"></div>
+                                <div class="eye eye-right"></div>
+                                <div class="smile"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pull String -->
+                <div class="pull-string-container" id="pullString">
+                    <div class="string" id="string"></div>
+                    <div class="pull-handle"></div>
+                    <div class="pull-text">Pull to Turn ON</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Section -->
+        <div class="form-section" id="formSection">
+            <h2>Enter Your Details</h2>
+            <form id="birthdayForm">
+                <div class="form-group">
+                    <label>Enter Name:</label>
+                    <input type="text" id="nameInput" placeholder="Your Name" required>
+                </div>
+                <div class="form-group">
+                    <label>Date of Birth:</label>
+                    <input type="date" id="dobInput" required>
+                </div>
+                <button type="submit" class="submit-btn">Celebrate</button>
+            </form>
+        </div>
+
+        <!-- Birthday Section -->
+        <div class="birthday-section" id="birthdaySection">
+            <div class="birthday-title">HAPPY BIRTHDAY</div>
+            <div class="birthday-name" id="displayName"></div>
+            <div class="birthday-date" id="displayDate"></div>
+            <div class="birthday-message">
+                <p>May your day be filled with joy and happiness!</p>
+                <p>Wishing you all the best on your special day!</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="confettiContainer"></div>
+
+    <script>
+        const pullString = document.getElementById('pullString');
+        const string = document.getElementById('string');
+        const bulb = document.getElementById('bulb');
+        const smiley = document.getElementById('smiley');
+        const lampContainer = document.getElementById('lampContainer');
+        const formSection = document.getElementById('formSection');
+        const birthdayForm = document.getElementById('birthdayForm');
+        const birthdaySection = document.getElementById('birthdaySection');
+        const body = document.body;
+
+        let isOn = false;
+
+        // Pull String Click
+        pullString.addEventListener('click', () => {
+            if (!isOn) {
+                isOn = true;
+                
+                // String pull animation
+                string.classList.add('pulled');
+                setTimeout(() => string.classList.remove('pulled'), 300);
+                
+                // Turn on bulb and show smiley
+                bulb.classList.add('on');
+                smiley.classList.add('show');
+                body.classList.remove('dark');
+                body.classList.add('light');
+                
+                // Show form after 1.5 seconds
+                setTimeout(() => {
+                    lampContainer.classList.add('hidden');
+                    formSection.classList.add('show');
+                }, 1500);
+            }
+        });
+
+        // Form Submit
+        birthdayForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('nameInput').value;
+            const dob = document.getElementById('dobInput').value;
+            
+            if (name && dob) {
+                // Format date
+                const dateObj = new Date(dob);
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                const formattedDate = dateObj.toLocaleDateString('en-US', options);
+                
+                // Display birthday
+                document.getElementById('displayName').textContent = name;
+                document.getElementById('displayDate').textContent = formattedDate;
+                
+                formSection.classList.remove('show');
+                birthdaySection.classList.add('show');
+                
+                // Generate confetti
+                generateConfetti();
+            }
+        });
+
+        // Confetti Generator
+        function generateConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['#ff0080', '#ff8c00', '#ffe400', '#00ff80', '#00bfff', '#ff6b6b'];
+            
+            for (let i = 0; i < 80; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.cssText = `
+                    left: ${Math.random() * 100}%;
+                    background: ${colors[Math.floor(Math.random() * colors.length)]};
+                    width: ${Math.random() * 10 + 5}px;
+                    height: ${Math.random() * 10 + 5}px;
+                    border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+                    animation-duration: ${Math.random() * 4 + 4}s;
+                    animation-delay: ${Math.random() * 3}s;
+                `;
+                container.appendChild(confetti);
